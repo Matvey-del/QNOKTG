@@ -1,0 +1,44 @@
+
+name: Build QNOK for Windows 7
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'win7-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows 7 x64
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Use Windows 7 dependencies
+        shell: pwsh
+        run: Copy-Item package.win7.json package.json -Force
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build QNOK
+        run: npm run build:win7
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: QNOK-Windows7-x64
+          path: release/win7/*.exe
+          if-no-files-found: error
+          retention-days: 30
